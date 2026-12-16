@@ -1,6 +1,5 @@
 
 > Open this page at [https://roboprogrammer13.github.io/vltava/](https://roboprogrammer13.github.io/vltava/)
-## Pokus o vytvoření merged pull request
 
 ## Use as Extension
 
