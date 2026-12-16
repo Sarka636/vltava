@@ -1,96 +1,60 @@
-# Vltava (Bedřich Smetana) pro MakeCode micro:bit
-# Vlož do záložky JavaScript
-# Tóny v Hz
-# Hlavní téma Vltavy v e moll   ## tempo radek 40
-# E Fis G A H H | C C | H | A A | G | Fis Fis | E
-moll = [330,
-    370,
-    392,
-    440,
-    494,
-    494,
-    523,
-    523,
-    494,
-    440,
-    440,
-    392,
-    370,
-    370,
-    330]
-# Stejné téma v E dur (slavný konec u Vyšehradu)
-dur = [330,
-    370,
-    415,
-    440,
-    494,
-    494,
-    554,
-    554,
-    494,
-    440,
-    440,
-    415,
-    370,
-    370,
-    330]
-# Délky not v osminách (takt 6/8, proto to tak houpe)
-delky = [2, 1, 2, 1, 3, 3, 3, 3, 6, 3, 3, 6, 3, 3, 6]
-# Délka jedné osminy v milisekundách
-DOBA = 130  #230 ##############################################
+# Vltava (B. Smetana) – micro:bit
+# Tóny v Hz: E Fis G A H H C C H A A G Fis Fis E
+moll = [330, 370, 392, 440, 494, 494, 523, 523, 494, 440, 440, 392, 370, 370, 330]
+delky = [2, 1, 2, 1, 3, 3, 3, 3, 6, 3, 3, 6, 3, 3, 6]  # v osminách
+DOBA = 130  # ms na jednu osminu
+
+# Dur = stejná melodie, jen G -> Gis (415) a C -> Cis (554)
+dur: List[number] = []
+for t in moll:
+    if t == 392:
+        dur.append(415)
+    elif t == 523:
+        dur.append(554)
+    else:
+        dur.append(t)
+
 hraje = False
-def pramen(krok: number):
-    basic.clear_screen()
-    led.plot_brightness(1, krok % 5, 255)
-    led.plot_brightness(3, (krok + 2) % 5, 255)
+
 def reka(posun: number, most: bool):
+    basic.clear_screen()
     for x in range(5):
-        # Horní část je prázdná nebo most
-        for y in range(3):
-            led.plot_brightness(x, y, 0)
-        # Vlny
-        if (x + 300 - posun) % 3 == 0:
-            led.plot_brightness(x, 3, 255)
-        else:
-            led.plot_brightness(x, 3, 40)
-        if (x + 301 - posun) % 3 == 0:
-            led.plot_brightness(x, 4, 255)
-        else:
-            led.plot_brightness(x, 4, 20)
+        # dva řádky vln, jasnější každá třetí tečka
+        led.plot_brightness(x, 3, 255 if (x - posun) % 3 == 0 else 40)
+        led.plot_brightness(x, 4, 255 if (x + 1 - posun) % 3 == 0 else 20)
         # Karlův most
         if most:
             led.plot_brightness(x, 0, 180)
             if x % 2 == 0:
                 led.plot_brightness(x, 1, 180)
                 led.plot_brightness(x, 2, 180)
-                led.plot_brightness(x, 3, 120)
-def zahraj(melodie: List[number], most2: bool):
+
+def zahraj(melodie: List[number], most: bool):
     for i in range(len(melodie)):
-        reka(i, most2)
-        # Malá mezera, aby byly slyšet dvě stejné noty za sebou
+        reka(i, most)
         music.play_tone(melodie[i], delky[i] * DOBA - 30)
-        basic.pause(30)
-def prehraj():
+        basic.pause(30)  # mezera mezi stejnými tóny
+
+def on_button_pressed_a():
     global hraje
     if hraje:
         return
     hraje = True
-    basic.show_string("V", 90)
+    # Pramen
     for k in range(15):
-        pramen(k)
+        basic.clear_screen()
+        led.plot_brightness(1, k % 5, 255)
+        led.plot_brightness(3, (k + 2) % 5, 255)
         basic.pause(120)
+    # Melodie: 2x moll, pak dur s mostem
     zahraj(moll, False)
     zahraj(moll, False)
     zahraj(dur, True)
-    basic.show_string("P", 90)
     basic.show_icon(IconNames.HEART)
     basic.pause(1500)
     basic.clear_screen()
     hraje = False
-# Tlačítko A pustí písničku znova
-
-def on_button_pressed_a():
-    prehraj()
 input.on_button_pressed(Button.A, on_button_pressed_a)
 
-prehraj()
+# Po zapnutí hned hraj (stejné jako stisk A)
+on_button_pressed_a()
